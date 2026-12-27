@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de IMC — Índice de Massa Corporal</title>
+<meta name="description" content="Descubra se o seu peso está adequado para a sua altura com a Calculadora de IMC.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:radial-gradient(1000px 600px at 80% -10%,#0b2a4a 0%,#050d18 55%);color:#e8f1fb;min-height:100vh;padding:32px 20px 48px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;align-items:flex-start;gap:18px;margin-bottom:8px}
+.heart{font-size:52px;color:#1ea7ff;line-height:1}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+h1 span{color:#1ea7ff}
+.sub{font-size:clamp(18px,3vw,26px);color:#b9cadd;font-weight:500}
+.desc{font-size:19px;color:#d5e4f2;margin:14px 0 28px;max-width:560px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(13,27,45,.85);border:1px solid #1d3a5c;border-radius:18px;padding:26px}
+.row{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.row label{font-size:20px;min-width:130px}
+.row .ico{font-size:26px;color:#1ea7ff}
+input{flex:1;background:#0a1828;border:1px solid #2a4a70;border-radius:12px;color:#fff;font-size:20px;padding:14px 16px;outline:none;min-width:0}
+input:focus{border-color:#1ea7ff}
+button{width:100%;border:none;border-radius:12px;padding:16px;font-size:20px;font-weight:700;cursor:pointer}
+.calc{background:linear-gradient(90deg,#0d8bff,#19b6ff);color:#fff;margin-bottom:14px}
+.calc:hover{filter:brightness(1.1)}
+.clear{background:#13263e;color:#cfe2f3;border:1px solid #24466b;font-weight:500}
+.result{border:2px solid #1f9d55;background:linear-gradient(160deg,rgba(10,60,35,.55),rgba(8,25,20,.9));text-align:center;display:flex;flex-direction:column;justify-content:center}
+.result h2{font-size:28px;margin-bottom:6px}
+.imc{font-size:84px;font-weight:800;color:#3ddc6e;line-height:1.1}
+.badge{display:inline-block;margin:12px auto;padding:10px 26px;border-radius:999px;background:rgba(20,120,60,.35);border:1px solid #2fae5f;color:#a9f2c4;font-size:20px;font-weight:700}
+.result p{color:#d5e4f2;font-size:18px;line-height:1.45}
+.erro{color:#ff8a8a;font-size:16px;margin-top:12px;min-height:20px;text-align:center}
+.bottom{margin-top:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px}
+@media(max-width:760px){.bottom{grid-template-columns:1fr}}
+.bottom h3{font-size:24px;margin-bottom:16px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+td{padding:10px 14px;font-size:17px}
+td:last-child{text-align:right}
+tr td:first-child{border-radius:10px 0 0 10px}
+tr td:last-child{border-radius:0 10px 10px 0}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:10px;vertical-align:-2px}
+.r1{background:rgba(30,90,160,.35)}.r2{background:rgba(25,140,70,.35)}.r3{background:rgba(170,150,20,.30)}
+.r4{background:rgba(190,130,15,.30)}.r5{background:rgba(200,90,20,.30)}.r6{background:rgba(200,40,40,.30)}
+.info p{color:#d5e4f2;font-size:18px;line-height:1.55}
+footer{text-align:center;color:#7d97b2;margin-top:30px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="heart">♡</div>
+<div><h1>Calculadora de <span>IMC</span></h1><div class="sub">Índice de Massa Corporal</div></div>
+</header>
+<p class="desc">Descubra se o seu peso está adequado para a sua altura.</p>
+<div class="grid">
+<section class="card">
+<div class="row"><span class="ico">👤</span><label for="peso">Peso (kg)</label><input id="peso" inputmode="decimal" placeholder="70,0"></div>
+<div class="row"><span class="ico">📏</span><label for="altura">Altura (m)</label><input id="altura" inputmode="decimal" placeholder="1,75"></div>
+<button class="calc" onclick="calcular()">🧮&nbsp; Calcular IMC</button>
+<button class="clear" onclick="limpar()">↻&nbsp; Limpar</button>
+<div class="erro" id="erro"></div>
+</section>
+<section class="card result" id="resultado" style="visibility:hidden">
+<h2>Seu IMC</h2>
+<div class="imc" id="valor">–</div>
+<div><span class="badge" id="classe"></span></div>
+<p id="msg"></p>
+</section>
+</div>
+<section class="card bottom">
+<div>
+<h3>📊 Classificação do IMC (OMS)</h3>
+<table>
+<tr class="r1"><td><span class="dot" style="background:#3d9be9"></span>Abaixo do peso</td><td>IMC &lt; 18,5</td></tr>
+<tr class="r2"><td><span class="dot" style="background:#3ddc6e"></span>Peso normal</td><td>18,5 – 24,9</td></tr>
+<tr class="r3"><td><span class="dot" style="background:#e6d93d"></span>Sobrepeso</td><td>25,0 – 29,9</td></tr>
+<tr class="r4"><td><span class="dot" style="background:#f0b93d"></span>Obesidade grau I</td><td>30,0 – 34,9</td></tr>
+<tr class="r5"><td><span class="dot" style="background:#f07f3d"></span>Obesidade grau II</td><td>35,0 – 39,9</td></tr>
+<tr class="r6"><td><span class="dot" style="background:#f04d4d"></span>Obesidade grau III</td><td>≥ 40,0</td></tr>
+</table>
+</div>
+<div class="info">
+<h3>ⓘ O que é o IMC?</h3>
+<p>O Índice de Massa Corporal (IMC) é um cálculo que relaciona o seu peso com a sua altura, ajudando a identificar se você está dentro do peso ideal.</p>
+</div>
+</section>
+<footer>agximc — Calculadora de IMC. Resultado apenas informativo, não substitui avaliação médica.</footer>
+</div>
+<script>
+function num(id){return parseFloat(document.getElementById(id).value.replace(',','.'))}
+function calcular(){
+ const peso=num('peso');let altura=num('altura');const erro=document.getElementById('erro');
+ if(altura>3)altura=altura/100;
+ if(!peso||!altura||peso<=0||altura<=0){erro.textContent='Preencha peso e altura válidos. Ex.: 70 e 1,75';return}
+ erro.textContent='';
+ const imc=peso/(altura*altura);
+ let classe,msg,cor;
+ if(imc<18.5){classe='Abaixo do peso';msg='Seu peso está abaixo do recomendado para a sua altura.';cor='#3d9be9'}
+ else if(imc<25){classe='✓ Peso normal';msg='Seu peso está adequado para a sua altura.';cor='#3ddc6e'}
+ else if(imc<30){classe='Sobrepeso';msg='Seu peso está um pouco acima do recomendado.';cor='#e6d93d'}
+ else if(imc<35){classe='Obesidade grau I';msg='Procure orientação de um profissional de saúde.';cor='#f0b93d'}
+ else if(imc<40){classe='Obesidade grau II';msg='Procure orientação de um profissional de saúde.';cor='#f07f3d'}
+ else{classe='Obesidade grau III';msg='Procure orientação de um profissional de saúde.';cor='#f04d4d'}
+ const v=document.getElementById('valor');
+ v.textContent=imc.toFixed(1).replace('.',',');v.style.color=cor;
+ document.getElementById('classe').textContent=classe;
+ document.getElementById('msg').textContent=msg;
+ document.getElementById('resultado').style.visibility='visible';
+}
+function limpar(){
+ document.getElementById('peso').value='';document.getElementById('altura').value='';
+ document.getElementById('erro').textContent='';
+ document.getElementById('resultado').style.visibility='hidden';
+ document.getElementById('peso').focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calcular()});
+</script>
+</body>
+</html>
